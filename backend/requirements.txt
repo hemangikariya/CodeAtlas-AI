@@ -1,6 +1,6 @@
 fastapi==0.115.0
 uvicorn==0.31.0
-pydantic==2.9.2
+pydantic==2.13.4
 pydantic-settings==2.5.2
 sqlalchemy==2.0.35
 alembic==1.13.3
