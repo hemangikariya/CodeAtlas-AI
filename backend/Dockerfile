@@ -19,12 +19,25 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=builder /root/.local /root/.local
+# Copy python dependencies
+COPY --from=builder /root/.local /home/appuser/.local
 COPY . .
 
-ENV PATH=/root/.local/bin:$PATH
+# Environment variables
+ENV PATH=/home/appuser/.local/bin:$PATH
 ENV PYTHONPATH=/code
+ENV HOME=/home/appuser
+
+# Setup non-root app user
+RUN useradd -u 1000 -d /home/appuser -m appuser && \
+    chown -R appuser:appuser /code /home/appuser
+
+USER 1000
 
 EXPOSE 8000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+  CMD curl -f http://localhost:8000/live || exit 1
 
 CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -51,20 +51,21 @@ def setup_logging():
         )
     root_logger.addHandler(console_handler)
 
-    # 2. Local Rotating File Handler
-    log_dir = "backend/data/logs"
-    os.makedirs(log_dir, exist_ok=True)
-    log_file_path = os.path.join(log_dir, "codeatlas.log")
-    
-    file_handler = RotatingFileHandler(
-        log_file_path,
-        maxBytes=10 * 1024 * 1024,  # 10 MB limit
-        backupCount=5,
-        encoding="utf-8"
-    )
-    # File handler always writes structured JSON logs for audit trail
-    file_handler.setFormatter(JSONFormatter())
-    root_logger.addHandler(file_handler)
+    # 2. Local Rotating File Handler (skip in tests to avoid Windows file lock contentions)
+    if os.environ.get("ENVIRONMENT") != "testing":
+        log_dir = "backend/data/logs"
+        os.makedirs(log_dir, exist_ok=True)
+        log_file_path = os.path.join(log_dir, "codeatlas.log")
+        
+        file_handler = RotatingFileHandler(
+            log_file_path,
+            maxBytes=10 * 1024 * 1024,  # 10 MB limit
+            backupCount=5,
+            encoding="utf-8"
+        )
+        # File handler always writes structured JSON logs for audit trail
+        file_handler.setFormatter(JSONFormatter())
+        root_logger.addHandler(file_handler)
 
     # Silence verbose dependencies logs
     logging.getLogger("uvicorn.access").setLevel(logging.WARNING)

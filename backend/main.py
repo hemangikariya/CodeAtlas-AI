@@ -1,14 +1,23 @@
-from fastapi import FastAPI, Depends, status
+import os
+from fastapi import FastAPI, Depends, status, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 import uvicorn
 
+# Configuration and Logging
 from backend.app.core.config import settings
 from backend.app.core.logging import setup_logging, logger
 from backend.app.adapters.database.base import get_db
 from backend.app.api.v1 import api_router
 from backend.app.events import register_subscribers
+
+# Telemetry, Middleware, and Exceptions
+from backend.app.telemetry.request_logger import RequestLoggingMiddleware
+from backend.app.telemetry.error_tracker import CentralExceptionTracker
+from backend.app.telemetry.metrics import REGISTRY
+from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
+from backend.app.cache.redis_cache import redis_cache
 
 # Setup system logs
 setup_logging()
@@ -19,9 +28,17 @@ register_subscribers()
 app = FastAPI(
     title=settings.PROJECT_NAME,
     description="CodeAtlas AI Enterprise API Platform",
-    version="0.1.0-alpha",
+    version="1.0.0",
     debug=settings.DEBUG
 )
+
+# Global Observability Middleware
+app.add_middleware(RequestLoggingMiddleware)
+
+# Centralized Uncaught Exceptions Handler
+@app.exception_handler(Exception)
+async def global_exception_handler(request, exc):
+    return await CentralExceptionTracker.handle_exception(request, exc)
 
 # Configure CORS
 app.add_middleware(
@@ -35,19 +52,65 @@ app.add_middleware(
 # Include main router
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
+
+@app.get("/live", status_code=status.HTTP_200_OK, tags=["system"])
+async def live_check():
+    """
+    Liveness probe verifying that the API server process is responding.
+    """
+    return {"status": "alive"}
+
+
+@app.get("/ready", status_code=status.HTTP_200_OK, tags=["system"])
+async def ready_check(db: AsyncSession = Depends(get_db)):
+    """
+    Readiness probe asserting database connectivity, Redis connection, and ML registry availability.
+    """
+    db_ok = False
+    try:
+        await db.execute(select(1))
+        db_ok = True
+    except Exception as e:
+        logger.error(f"Readiness check failed database connection: {str(e)}")
+
+    redis_ok = False
+    try:
+        redis_cache.set("readiness_ping", "ok", ttl=5)
+        if redis_cache.get("readiness_ping") == "ok":
+            redis_ok = True
+    except Exception as e:
+        logger.error(f"Readiness check failed Redis connectivity: {str(e)}")
+
+    # Model registry directory presence check
+    registry_ok = os.path.exists("backend/data/models")
+
+    if db_ok and redis_ok and registry_ok:
+        return {
+            "status": "ready",
+            "dependencies": {
+                "database": "connected",
+                "redis": "connected",
+                "ml_registry": "available"
+            }
+        }
+    else:
+        return Response(
+            content=b"Service Not Ready",
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE
+        )
+
+
 @app.get("/health", status_code=status.HTTP_200_OK, tags=["system"])
 async def health_check(db: AsyncSession = Depends(get_db)):
     """
-    Check core system component statuses.
+    Detailed health check of the platform.
     """
-    db_status = "unhealthy"
     try:
-        # Check database connection viability
         await db.execute(select(1))
         db_status = "healthy"
-    except Exception as e:
-        logger.error(f"Health check failed database connectivity: {str(e)}")
-        
+    except Exception:
+        db_status = "unhealthy"
+
     return {
         "status": "healthy" if db_status == "healthy" else "unhealthy",
         "components": {
@@ -55,22 +118,28 @@ async def health_check(db: AsyncSession = Depends(get_db)):
         }
     }
 
-@app.get("/ready", status_code=status.HTTP_200_OK, tags=["system"])
-async def ready_check():
+
+@app.get("/metrics", tags=["system"])
+async def get_metrics():
     """
-    Confirm application initialization readiness.
+    Serves Prometheus-formatted metrics to monitoring scrapers.
     """
-    return {"status": "ready"}
+    return Response(
+        content=generate_latest(REGISTRY),
+        media_type=CONTENT_TYPE_LATEST
+    )
+
 
 @app.get("/version", status_code=status.HTTP_200_OK, tags=["system"])
 async def version_info():
     """
-    Return active platform release configuration.
+    Return active release details.
     """
     return {
-        "version": "0.2.0-alpha",
-        "phase": "Phase 2 - Repository Indexing"
+        "version": "1.0.0",
+        "phase": "Phase 7 - Platform Completion"
     }
+
 
 if __name__ == "__main__":
     uvicorn.run("backend.main:app", host="0.0.0.0", port=8000, reload=True)

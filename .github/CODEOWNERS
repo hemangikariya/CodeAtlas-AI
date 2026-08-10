@@ -1,0 +1,8 @@
+# Global owners
+*       @hemangikariya
+
+# Backend specific owners
+/backend/  @hemangikariya
+
+# Frontend specific owners
+/frontend/ @hemangikariya

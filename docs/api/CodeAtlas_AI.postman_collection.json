@@ -1,0 +1,163 @@
+{
+  "info": {
+    "_postman_id": "4da2b512-c901-44bb-ba40-2bc6e3ef5488",
+    "name": "CodeAtlas AI v1.0.0 API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Checks",
+      "item": [
+        {
+          "name": "Liveness Probe",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/live",
+              "host": ["{{base_url}}"],
+              "path": ["live"]
+            }
+          }
+        },
+        {
+          "name": "Readiness Probe",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ready",
+              "host": ["{{base_url}}"],
+              "path": ["ready"]
+            }
+          }
+        },
+        {
+          "name": "Prometheus Metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/metrics",
+              "host": ["{{base_url}}"],
+              "path": ["metrics"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth Management",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"dev@codeatlas.ai\",\n  \"password\": \"secure_password_123\",\n  \"role\": \"DEVELOPER\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login User",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "dev@codeatlas.ai",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "secure_password_123",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI & Chat Agent",
+      "item": [
+        {
+          "name": "Repository Chat Query",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"Explain how user registry authentication is validated\",\n  \"repository_id\": \"{{repository_id}}\",\n  \"snapshot_id\": \"{{snapshot_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/ai/chat",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "ai", "chat"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ML Predictions Engine",
+      "item": [
+        {
+          "name": "Predict Maintainability",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"repository_id\": \"{{repository_id}}\",\n  \"snapshot_id\": \"{{snapshot_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/ml/maintainability",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "ml", "maintainability"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

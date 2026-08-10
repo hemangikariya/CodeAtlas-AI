@@ -1,0 +1,30 @@
+name: Security Scans
+
+on:
+  push:
+    branches: [ main ]
+  schedule:
+    - cron: '0 0 * * 0' # Run weekly on Sunday
+
+jobs:
+  security_scans:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Run Bandit (Python Static Analysis)
+        run: |
+          pip install bandit
+          bandit -r backend/app -ll -x backend/app/parsers/node_modules
+
+      - name: Run pip-audit (Vulnerability Audit)
+        run: |
+          pip install pip-audit
+          pip-audit -r backend/requirements.txt --desc on

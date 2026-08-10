@@ -1,4 +1,4 @@
-from prometheus_client import Counter, Histogram, Gauge, Registry, CollectorRegistry
+from prometheus_client import Counter, Histogram, Gauge, CollectorRegistry
 
 # Create a custom registry to avoid default python process metrics if desired,
 # but we will use the standard prometheus registry or a shared custom registry.

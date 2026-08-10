@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   postgres:
-    image: postgres:16
+    image: pgvector/pgvector:0.7.0-pg16  # Specific pgvector release image
     container_name: codeatlas_db
     environment:
       POSTGRES_DB: codeatlas
@@ -14,12 +14,17 @@ services:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d codeatlas"]
-      interval: 5s
+      interval: 10s
       timeout: 5s
       retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: '1.5'
+          memory: 2048M
 
   redis:
-    image: redis:7
+    image: redis:7-alpine
     container_name: codeatlas_cache
     ports:
       - "6379:6379"
@@ -27,16 +32,20 @@ services:
       - redis_data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
+      interval: 10s
       timeout: 5s
       retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
 
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     container_name: codeatlas_api
-    # Run migrations and then start the API gateway server
     command: >
       bash -c "alembic upgrade head && uvicorn backend.main:app --host 0.0.0.0 --port 8000"
     volumes:
@@ -49,24 +58,65 @@ services:
       - ASYNC_DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/codeatlas
       - REDIS_URL=redis://redis:6379/0
       - SECRET_KEY=replace-with-a-cryptographically-secure-key-minimum-32-characters
+      - ENABLE_AI=true
+      - ENABLE_ML=true
+      - ENABLE_COPILOT=true
+      - ENABLE_GRAPH=true
+      - ENABLE_EVALS=true
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1024M
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: codeatlas_web
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
     ports:
-      - "3000:3000"
+      - "80:80"
     depends_on:
       - backend
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+  # Infrastructure placeholders ready for future Celery scalability:
+  celery_worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: codeatlas_worker
+    command: celery -A backend.app.tasks worker --loglevel=info
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/codeatlas
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+    profiles:
+      - worker-scale
+
+  celery_flower:
+    image: mher/flower:latest
+    container_name: codeatlas_flower
+    ports:
+      - "5555:5555"
+    environment:
+      - CELERY_BROKER_URL=redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+    profiles:
+      - worker-scale
 
 volumes:
   postgres_data:
