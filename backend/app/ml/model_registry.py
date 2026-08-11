@@ -15,6 +15,8 @@ class ModelRegistry:
     """
 
     def __init__(self, base_dir: str = "backend/data/models"):
+        if os.path.basename(os.getcwd()) == "backend" and base_dir.startswith("backend/"):
+            base_dir = base_dir[8:]
         self.base_dir = base_dir
         os.makedirs(self.base_dir, exist_ok=True)
 

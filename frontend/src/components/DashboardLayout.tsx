@@ -1,7 +1,7 @@
 import React from 'react';
 import { Outlet, useNavigate, NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LayoutDashboard, LogOut, Code, FolderGit2, ShieldCheck, User as UserIcon } from 'lucide-react';
+import { LayoutDashboard, LogOut, ShieldCheck, User as UserIcon } from 'lucide-react';
 
 export const DashboardLayout: React.FC = () => {
   const { user, logout } = useAuth();

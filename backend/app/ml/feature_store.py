@@ -13,6 +13,8 @@ class FeatureStore:
     """
 
     def __init__(self, cache_dir: str = "backend/data/features"):
+        if os.path.basename(os.getcwd()) == "backend" and cache_dir.startswith("backend/"):
+            cache_dir = cache_dir[8:]
         self.cache_dir = cache_dir
         self._memory_cache: Dict[str, Dict[str, Any]] = {}
         os.makedirs(self.cache_dir, exist_ok=True)

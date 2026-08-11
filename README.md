@@ -1,8 +1,8 @@
 # CodeAtlas AI
 
-> AI Powered Software Engineering Intelligence Platform
+> AI-Powered Software Engineering Intelligence Platform
 
-![Status](https://img.shields.io/badge/Status-Under%20Development-blue)
+![Status](https://img.shields.io/badge/Status-v1.0.0%20Ready-green)
 ![Python](https://img.shields.io/badge/Python-3.12+-3776AB)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688)
 ![React](https://img.shields.io/badge/React-19-61DAFB)
@@ -13,13 +13,37 @@
 
 ## Project Overview
 
-CodeAtlas AI is an enterprise-grade AI Engineering platform designed to understand, analyze, document, and improve software repositories. By combining deterministic static code analysis, multi-agent AI reasoning, and predictive machine learning models, CodeAtlas AI maps source code structures and semantics into a high-density knowledge base, empowering developers with advanced architectural tools and automation.
+CodeAtlas AI is an enterprise-grade AI Engineering platform designed to analyze, document, and predict software repository metrics. By combining deterministic **Static Analysis**, multi-agent **AI Reasoning**, and predictive **Machine Learning** models, CodeAtlas AI maps source code structures into a high-density knowledge base, empowering developers with advanced architectural insights.
+
+---
+
+## System Abstractions & Terminology
+
+To preserve clear architectural boundaries, the platform enforces strict separation between the following layers:
+
+### 1. Static Analysis (Deterministic)
+Analyzes code constructs deterministically without generative engines:
+- Tree-sitter AST parsing.
+- Raw code complexity metrics.
+- Dependency extraction and folder depth analysis.
+
+### 2. AI (Generative & Reasoning)
+Combines LLM intelligence and semantic mapping:
+- **Hybrid Retrieval (Vector Search + Knowledge Graph)** to ground responses.
+- Repository Chat and Multi-Agent planning loops.
+- Model Context Protocol (MCP) tool registrations.
+- **Engineering Copilot**: Auto-generates ADRs, Test Plans, and Developer Onboarding Guides.
+
+### 3. ML (Predictive Scoring)
+Utilizes classical scikit-learn Random Forest models (never calling LLMs directly):
+- Code Maintainability Indexing (0-100 regressor).
+- Bug Risk Probability (classifier).
+- Complexity forecasts.
+- Aggregate Repository Health Indexing.
 
 ---
 
 ## Core System Architecture
-
-The platform follows a decoupled, clean architecture design pattern. Background workflows are abstracted through a generic execution gateway to keep code decoupled from messaging systems.
 
 ```
                                   +------------------+
@@ -28,7 +52,7 @@ The platform follows a decoupled, clean architecture design pattern. Background 
                                            │ (HTTP/WS)
                                            ▼
                                   +------------------+
-                                  | FastAPI Gateway  |
+                                  | FastAPI Gateway  | <---> Prometheus (/metrics)
                                   +------------------+
                                            │
          ┌─────────────────────────────────┼─────────────────────────────────┐
@@ -44,132 +68,88 @@ The platform follows a decoupled, clean architecture design pattern. Background 
 
 ## Technical Stack
 
-* **Frontend**: React 19, Vanilla CSS, Tailwind (optional), WebSockets (streaming)
+* **Frontend**: React 19, Vanilla CSS, Vite
 * **Backend**: Python 3.12, FastAPI 0.115, SQLAlchemy, Pydantic v2
 * **Storage & Indexing**: PostgreSQL 16 (using pgvector extension)
-* **Workflow Engine**: Redis 7, Celery (abstracted via generic `WorkflowEngine` pattern)
-* **Language Parsing**: Tree-sitter AST extraction engines
-* **Agent Framework**: Custom LangGraph-inspired planning loops
-* **LLM Integrations**: Google Gemini (Pro/Flash), Anthropic Claude, OpenAI, and local Ollama models
+* **ML Engines**: Scikit-Learn, Pandas, NumPy
+* **Observability & Telemetry**: Prometheus Client, OpenTelemetry console tracer
+* **Workflow Engine**: Redis 7, Celery setup configuration
 
 ---
 
-## Key Features
+## Observability, Telemetry & Evaluation
 
-### 1. Hybrid Retrieval (Vector Search + Knowledge Graph)
-Combines semantic vector searching with graph structures (classes, files, and functions) inside PostgreSQL to ground AI reasoning. Graph relations (calls, inherits, implements, imports) are traversed dynamically during retrieval to minimize hallucination rates.
+CodeAtlas AI v1.0.0 integrates enterprise observability out of the box:
 
-### 2. Engineering Copilot
-A flagship, standalone module designed to assist developers with complex architectural operations:
-* **Architecture Explainer**: Explains codebase layouts and structural patterns.
-* **ADR Generator**: Generates standard markdown Architecture Decision Records (ADRs).
-* **Test Plan Designer**: Writes comprehensive test cases and suite layouts.
-* **Developer Onboarding Guides**: Automatically creates context-aware walkthroughs for new engineers.
-* **API Design & Refactoring Assistance**: Auto-generates clean API payloads and refactoring recipes.
-
-### 3. Multi-Agent Architecture
-Coordinates reasoning through specialized agents:
-* **Planner-Orchestrator**: Decomposes developer queries into detailed execution plans.
-* **Task Router**: dispatches execution tasks to specialized tools via the Model Context Protocol (MCP).
-* **AI Guardrails Layer**: Audits prompt vulnerability and tool outputs against JSON schemas to secure the codebase context.
-* **Response Synthesizer**: Merges output data streams into unified markdown formats.
-
-### 4. Predictive Machine Learning Features
-Provides predictive code analytics distinct from generative AI reasoning:
-* **Maintainability Indexing**: Predicts code block maintainability scores.
-* **Bug Risk Scoring**: Forecasts future bug risks based on AST complexity and inheritance depth.
-* **Code Complexity Tracking**: Identifies code segments requiring refactoring before release.
+- **Prometheus Metrics**: Exposes HTTP request counts, endpoint latencies, LLM token usages, and ML prediction durations via `GET /metrics`.
+- **Structured Logging**: Generates unified JSON log output containing correlation IDs, request IDs, and operation durations, supporting local log rotation.
+- **Distributed Tracing**: Implements a provider-agnostic local console exporter capturing span scopes from routing to knowledge vector search.
+- **Health Probes**: Mounted `GET /live`, `GET /ready`, and `GET /health` endpoints validating database, Redis, and ML Model Registry directory statuses.
+- **Evaluation Suite**: Runs groundedness checks, hallucination symbol detection, and response quality scoring offline without paid LLM calls.
 
 ---
 
 ## Installation & Setup
 
-### Prerequisites
-* Docker and Docker Compose
-* Python 3.12+ (if running locally)
-* Node.js 20+ (if running locally)
+### Local Quickstart
+Run the automated environment installer:
+- **Windows (PowerShell)**: `powershell -ExecutionPolicy Bypass -File .\setup.ps1`
+- **Linux/macOS (Shell)**: `chmod +x setup.sh && ./setup.sh`
 
-### Quick Start with Docker
-1. Clone the repository and navigate to the project directory:
-   ```bash
-   git clone https://github.com/enterprise/codeatlas-ai.git
-   cd codeatlas-ai
-   ```
-2. Copy the environment template:
-   ```bash
-   cp .env.example .env
-   ```
-3. Configure your API keys in the `.env` file.
-4. Launch the application stack:
-   ```bash
-   docker-compose up --build
-   ```
-5. Access the services:
-   * Web Portal: `http://localhost:3000`
-   * API Documentation: `http://localhost:8000/docs`
+### Docker Deployment
+Configure model keys inside `.env` and start services:
+```bash
+docker-compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
+```
 
----
-
-## Environment Configuration
-
-The application is configured using environment variables. Below are the primary settings required in `.env`:
-
-```env
-# System Configuration
-ENVIRONMENT=development
-SECRET_KEY=generate-a-secure-secret-key-for-jwt-signing
-
-# Database Setup
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/codeatlas
-
-# Redis Broker (Celery & Caching)
-REDIS_URL=redis://localhost:6379/0
-
-# Model Provider Keys
-GEMINI_API_KEY=your_gemini_api_key_here
-ANTHROPIC_API_KEY=your_anthropic_api_key_here
-OPENAI_API_KEY=your_openai_api_key_here
-OLLAMA_HOST=http://localhost:11434
+### Kubernetes Orchestration
+Manifests are prepared under `k8s/`:
+```bash
+kubectl apply -f k8s/configmap.yaml
+kubectl apply -f k8s/secret.yaml
+kubectl apply -f k8s/postgres.yaml
+kubectl apply -f k8s/redis.yaml
+kubectl apply -f k8s/deployment.yaml
+kubectl apply -f k8s/service.yaml
+kubectl apply -f k8s/ingress.yaml
+kubectl apply -f k8s/horizontal-autoscaler.yaml
 ```
 
 ---
 
 ## API Overview
 
-The FastAPI backend exposes the following primary endpoints:
-
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `POST` | `/api/v1/projects` | Creates a new project workspace. |
-| `POST` | `/api/v1/projects/{id}/snapshots` | Uploads a repository and schedules ingestion. |
-| `GET` | `/api/v1/projects/{id}/status` | Returns the parsing and indexing progress. |
-| `POST` | `/api/v1/chat` | Opens a repository chat query stream. |
-| `POST` | `/api/v1/copilot/adr` | Generates a markdown ADR proposal. |
+| `GET` | `/live` | Liveness check verifying process status. |
+| `GET` | `/ready` | Readiness check verifying database, Redis, and registries. |
+| `GET` | `/metrics` | Exposes Prometheus telemetry variables. |
+| `POST` | `/api/v1/auth/login` | Authenticates developers and returns JWT. |
+| `POST` | `/api/v1/projects` | Creates workspace projects. |
+| `POST` | `/api/v1/ai/chat` | Queries the repository multi-agent loop. |
+| `POST` | `/api/v1/ml/maintainability` | Forecasts codebase maintainability score. |
 
 ---
 
 ## Documentation Links
 
-For detailed architectural specifications and design patterns, refer to the docs:
-
-1. [Product Requirements & PRD](file:///d:/CodeAtlas%20AI/docs/1_product_requirements.md): Positioning, target scopes, and success metrics.
-2. [System Architecture Blueprint](file:///d:/CodeAtlas%20AI/docs/2_system_architecture.md): Microservices, workflow decoupling, and deployment guidelines.
-3. [Agent & MCP Design](file:///d:/CodeAtlas%20AI/docs/3_agent_mcp_architecture.md): Multi-agent orchestrations, memory hierarchies, and sequence flows.
-4. [Knowledge Layer & PostgreSQL Schema](file:///d:/CodeAtlas%20AI/docs/4_knowledge_layer_schema.md): Hybrid retrieval queries and database DDL setups.
-5. [API & Event Specs](file:///d:/CodeAtlas%20AI/docs/5_api_event_design.md): OpenAPI definitions and asynchronous ingestion event flows.
-6. [Development & Operations Guide](file:///d:/CodeAtlas%20AI/docs/6_development_operations.md): Clean Architecture patterns, plugin frameworks, roadmaps, and security guidelines.
-
----
-
-## Roadmap
-
-Refer to [ROADMAP.md](file:///d:/CodeAtlas%20AI/ROADMAP.md) for milestones, upcoming versions, and the feature pipeline.
+1. [Product Requirements](file:///d:/CodeAtlas%20AI/docs/1_product_requirements.md): Scopes and success metrics.
+2. [System Blueprint](file:///d:/CodeAtlas%20AI/docs/2_system_architecture.md): Decoupled microservices architecture.
+3. [Agent & MCP Design](file:///d:/CodeAtlas%20AI/docs/3_agent_mcp_architecture.md): Multi-agent planning and tools execution.
+4. [Knowledge Layer DDL](file:///d:/CodeAtlas%20AI/docs/4_knowledge_layer_schema.md): Vector stores and Graph structures.
+5. [API Specs](file:///d:/CodeAtlas%20AI/docs/5_api_event_design.md): Ingestion pipelines and endpoints.
+6. [Operations Guide](file:///d:/CodeAtlas%20AI/docs/6_development_operations.md): Setup, configuration, and developer onboarding.
+7. [ML Layer Design](file:///d:/CodeAtlas%20AI/docs/7_machine_learning_layer.md): Feature engineering and training pipelines.
 
 ---
 
-## Contributing
+## Testing
 
-We welcome contributions! Please review [CONTRIBUTING.md](file:///d:/CodeAtlas%20AI/CONTRIBUTING.md) for code styling guides and pull request procedures.
+Run the complete validation test suite:
+```bash
+cd backend
+$env:PYTHONPATH="d:\CodeAtlas AI"; .\venv\Scripts\pytest
+```
 
 ---
 

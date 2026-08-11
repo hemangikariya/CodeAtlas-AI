@@ -174,6 +174,8 @@ class ModelTrainer:
     @staticmethod
     def _generate_markdown_reports(results: Dict[str, Any]) -> None:
         reports_dir = "backend/app/ml/reports"
+        if os.path.basename(os.getcwd()) == "backend" and reports_dir.startswith("backend/"):
+            reports_dir = reports_dir[8:]
         os.makedirs(reports_dir, exist_ok=True)
 
         # 1. Training Report

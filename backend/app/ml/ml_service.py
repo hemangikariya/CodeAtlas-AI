@@ -73,6 +73,8 @@ class MLService:
         Loads the evaluation metrics report from the filesystem.
         """
         metrics_path = "backend/app/ml/reports/metrics.json"
+        if os.path.basename(os.getcwd()) == "backend" and metrics_path.startswith("backend/"):
+            metrics_path = metrics_path[8:]
         if os.path.exists(metrics_path):
             try:
                 with open(metrics_path, "r", encoding="utf-8") as f:
