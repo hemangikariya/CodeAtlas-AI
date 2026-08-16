@@ -2,18 +2,18 @@ version: '3.8'
 
 services:
   postgres:
-    image: pgvector/pgvector:0.7.0-pg16  # Specific pgvector release image
+    image: pgvector/pgvector:0.7.0-pg16 # Specific pgvector release image
     container_name: codeatlas_db
     environment:
       POSTGRES_DB: codeatlas
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d codeatlas"]
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d codeatlas" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -31,7 +31,7 @@ services:
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: [ "CMD", "redis-cli", "ping" ]
       interval: 10s
       timeout: 5s
       retries: 5
