@@ -10,12 +10,12 @@ Use this checklist to verify production gates prior to tagging and launching a r
   - Run `bandit -r backend/app` and assert zero high-severity issues.
 - [ ] **Dependency scan completed**
   - Run `pip-audit -r backend/requirements.txt` to verify dependencies.
-- [ ] **Docker build verified**
-  - Multi-stage rootless backend and Nginx frontend images compile successfully.
-- [ ] **Docker Compose verified**
-  - Both development and production composer templates load cleanly with active database health checks.
-- [ ] **Kubernetes manifests validated**
-  - Check k8s directory deployments, service maps, ingress parameters, and autoscale configs.
+- [ ] **Local Python Environment verified**
+  - Verify that the active virtual environment successfully activates and runs on the host system.
+- [ ] **Native service connectivity verified**
+  - Confirm database connection and cache accessibility to Postgres + pgvector and Redis.
+- [ ] **Frontend compile verified**
+  - Vite asset bundler successfully compiles production client files.
 - [ ] **API documentation verified**
   - OpenAPI and Swagger routers are live and documented.
 - [ ] **Observability verified**

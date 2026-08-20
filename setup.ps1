@@ -25,8 +25,8 @@ npm install
 Set-Location ..
 
 Write-Host "=== Setup Completed Successfully! ===" -ForegroundColor Green
+Write-Host "Please ensure local PostgreSQL (with pgvector) and Redis are running on their default ports."
 Write-Host "To start services:"
-Write-Host "  1. Run docker-compose: 'docker-compose up -d'"
-Write-Host "  2. Run database migrations: 'cd backend; .\venv\Scripts\alembic upgrade head'"
-Write-Host "  3. Start backend API: 'cd backend; .\venv\Scripts\uvicorn backend.main:app --reload'"
-Write-Host "  4. Start frontend app: 'cd frontend; npm run dev'"
+Write-Host "  1. Run database migrations: 'cd backend; .\venv\Scripts\alembic upgrade head'"
+Write-Host "  2. Start backend API: 'cd backend; .\venv\Scripts\uvicorn backend.main:app --reload'"
+Write-Host "  3. Start frontend app: 'cd frontend; npm run dev'"

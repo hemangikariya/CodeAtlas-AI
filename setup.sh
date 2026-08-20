@@ -28,8 +28,8 @@ npm install
 cd ..
 
 echo "=== Setup Completed Successfully! ==="
+echo "Please ensure local PostgreSQL (with pgvector) and Redis are running on their default ports."
 echo "To start services:"
-echo "  1. Run docker-compose: 'docker-compose up -d'"
-echo "  2. Run database migrations: 'cd backend && ./venv/bin/alembic upgrade head'"
-echo "  3. Start backend API: 'cd backend && ./venv/bin/uvicorn backend.main:app --reload'"
-echo "  4. Start frontend app: 'cd frontend && npm run dev'"
+echo "  1. Run database migrations: 'cd backend && ./venv/bin/alembic upgrade head'"
+echo "  2. Start backend API: 'cd backend && ./venv/bin/uvicorn backend.main:app --reload'"
+echo "  3. Start frontend app: 'cd frontend && npm run dev'"

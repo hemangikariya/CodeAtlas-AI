@@ -181,31 +181,31 @@ To establish the scaling protocols, indexing strategies, and hardware optimizati
 ## 5. Deployment Strategy
 
 ### Purpose
-To outline the environments, container configurations, and orchestration structures required to safely deploy CodeAtlas AI in both development and production.
+To outline the target host environment setups, process management structures, and system configurations required to execute CodeAtlas AI natively in both development and production.
 
 ### Responsibilities
-* **Environment Provisioning**: Provide standard Docker Compose structures for local testing.
-* **Production Orchestration**: Define Kubernetes manifests, routing tables, configurations, and secrets management structures.
+* **Process Orchestration**: Define systemd service files or Windows Process Manager (PM2 / NSSM) rules to execute and supervise the FastAPI application and background indexing workflows.
+* **Environment Provisioning**: Guide database setup (PostgreSQL with `pgvector`) and key-value caching (Redis) directly on host servers.
 
 ### Advantages
-* **Reproducible Environments**: Docker guarantees that developers run the exact same runtime versions as the production cloud.
-* **Automated Self-Healing**: Kubernetes handles liveness/readiness checks, automatically restarting failed instances and distributing traffic.
+* **Bare-metal Performance**: Running directly on host resources avoids virtualization and hypervisor CPU/IO overhead, which is critical for heavy AST tree indexing, semantic graph traversals, and ML pipeline training.
+* **Simplified Debugging**: Direct filesystem access, native execution paths, and standard debugger attachments simplify workspace profiling and execution debugging.
 
 ### Limitations
-* **Kubernetes Complexity**: Setting up a production-grade Kubernetes cluster requires specialized platform engineering skills.
-* **State Management**: Databases, cache nodes, and brokers require persistent volume configurations, which must be managed carefully to prevent data loss during restarts.
+* **Environment Drift**: OS patch levels and database setup configurations must be strictly documented and managed to prevent configuration drift across dev/production environments.
+* **State Management**: Local file storage, database instances, and key-value cache files must be backed up regularly on the host machine.
 
 ### Alternatives Considered
-* **Bare-Metal Manual Install**: Writing shell scripts to install Python, Node.js, Redis, and PostgreSQL directly on target VMs. Rejected due to reproducibility and drift issues.
-* **Serverless Deployment (Cloud Run/Fargate)**: Rejected due to long-running task constraints and local storage access performance requirements for indexing tasks.
+* **Containerization (Docker / Kubernetes)**: Packaging engines inside container runtimes. Rejected to eliminate container daemon dependencies and runtime virtualization overhead on local developer environments.
+* **Serverless Deployment (Cloud Functions)**: Rejected due to long-running task constraints and local storage access performance requirements for heavy indexing runs.
 
 ### Trade-offs
-* **Self-Hosted Database vs. Managed Services**: For production, managed databases (e.g. AWS RDS PostgreSQL) are preferred over running PostgreSQL inside Kubernetes. This adds cost but offloads backups, patching, and failover mechanics.
+* **Local Database vs. Managed Services**: For production, managed databases (e.g. AWS RDS PostgreSQL) are preferred over running self-installed PostgreSQL instances. This adds cost but offloads backups, patching, and failover mechanics.
 
 ### Future Improvements
-* **Helm Chart Packaging**: Package the entire system into a single Helm chart to simplify third-party deployments.
-* **GitOps Continuous Deployment**: Implement ArgoCD or Flux to automatically sync the cluster configuration with git repositories.
+* **Automated Installation Scripts**: Develop Ansible or Chef playbooks to automate Python, Node.js, Redis, and PostgreSQL installations on clean target hosts.
+* **Systemd Multi-Instance Scaling**: Set up systemd socket activation and load balancing proxies (e.g. Nginx) to scale API workers across CPU cores.
 
 ### Best Practices
-* **Do Not Store Secrets in Code**: Inject all credentials (database URLs, LLM API keys) via environment variables using Kubernetes secrets.
-* **Resource Request and Limit Settings**: Always define CPU/Memory requests and limits on every container to prevent resource starvation.
+* **Do Not Store Secrets in Code**: Inject all credentials (database URLs, LLM API keys) via environment variables or system-level configuration files (e.g. env files in `/etc/default/`).
+* **Resource Priority Allocations**: Use process nice levels (Linux) or processor affinity settings (Windows) to prevent background indexing tasks from starving the API server.

@@ -16,8 +16,8 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
     
     # Database
-    DATABASE_URL: str = "postgresql://postgres:postgres@localhost:5432/codeatlas"
-    ASYNC_DATABASE_URL: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/codeatlas"
+    DATABASE_URL: str = "postgresql://postgres:xyz%40321@localhost:5432/codeatlas"
+    ASYNC_DATABASE_URL: str = "postgresql+asyncpg://postgres:xyz%40321@localhost:5432/codeatlas"    
     DB_POOL_SIZE: int = 20
     DB_MAX_OVERFLOW: int = 10
     
@@ -56,7 +56,7 @@ class Settings(BaseSettings):
         return v
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=r"D:\CodeAtlas AI\.env",
         env_file_encoding="utf-8",
         extra="ignore"
     )

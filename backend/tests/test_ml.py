@@ -156,7 +156,10 @@ async def test_model_training_and_registry(db_session: AsyncSession):
     assert "repository_health" in results
 
     # Assert model serialized files are present
-    model_dir = os.path.join("backend/data/models", "maintainability", "v1")
+    base_model_dir = "backend/data/models"
+    if os.path.basename(os.getcwd()) == "backend" and base_model_dir.startswith("backend/"):
+        base_model_dir = base_model_dir[8:]
+    model_dir = os.path.join(base_model_dir, "maintainability", "v1")
     assert os.path.exists(os.path.join(model_dir, "model.pkl"))
     assert os.path.exists(os.path.join(model_dir, "metadata.json"))
 

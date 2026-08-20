@@ -171,7 +171,7 @@ To detail the security controls, risk mitigations, authentication flows, and dat
 ### Advantages
 * **Reduced Vulnerability Window**: Automated scanners catch sensitive data (like leaked passwords) in uploaded repositories before they can be stored in the index.
 * **Secure Enterprise Auditing**: Logging all tool executions and data queries provides a clear audit trail for security compliance audits.
-* **Isolated Processing**: Running code parsing inside non-root containers prevents unauthorized file system access on host servers.
+* **Isolated Processing**: Running code parsing inside restricted sandbox directories prevents unauthorized file system access on host servers.
 
 ### Limitations
 * **Complexity of Secret Detection**: Identifying custom security tokens or credentials accurately can trigger occasional false positives, requiring manual review configurations.

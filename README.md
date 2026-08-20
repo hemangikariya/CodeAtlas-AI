@@ -96,24 +96,45 @@ Run the automated environment installer:
 - **Windows (PowerShell)**: `powershell -ExecutionPolicy Bypass -File .\setup.ps1`
 - **Linux/macOS (Shell)**: `chmod +x setup.sh && ./setup.sh`
 
-### Docker Deployment
-Configure model keys inside `.env` and start services:
+### Local Native Running
+
+Ensure you have the following prerequisites installed locally on your machine:
+- **Python**: 3.12+
+- **PostgreSQL**: 16+ (with the `pgvector` extension installed and enabled)
+- **Redis**: 7+
+- **Node.js**: 20+
+
+#### 1. Setup Environment
+Ensure your local PostgreSQL and Redis servers are running.
+Copy the configuration example and specify keys:
 ```bash
-docker-compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
+cp .env.example .env
+```
+Ensure `DATABASE_URL` and `REDIS_URL` point to `localhost`.
+
+#### 2. Run Database Migrations
+Activate the virtual environment and apply Alembic migrations:
+```bash
+cd backend
+$env:PYTHONPATH="D:\CodeAtlas AI"
+.\venv\Scripts\activate
+alembic upgrade head
 ```
 
-### Kubernetes Orchestration
-Manifests are prepared under `k8s/`:
+#### 3. Start Backend Services
+Launch the FastAPI development server:
 ```bash
-kubectl apply -f k8s/configmap.yaml
-kubectl apply -f k8s/secret.yaml
-kubectl apply -f k8s/postgres.yaml
-kubectl apply -f k8s/redis.yaml
-kubectl apply -f k8s/deployment.yaml
-kubectl apply -f k8s/service.yaml
-kubectl apply -f k8s/ingress.yaml
-kubectl apply -f k8s/horizontal-autoscaler.yaml
+uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
 ```
+
+#### 4. Start Frontend Client
+Install packages and start the Vite dev server:
+```bash
+cd ../frontend
+npm install
+npm run dev
+```
+Open `http://localhost:5173` to access the portal.
 
 ---
 

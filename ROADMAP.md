@@ -36,7 +36,7 @@ This roadmap details the Timeline and development milestones for CodeAtlas AI, a
 
 ### Phase 7: Production Release (v1.0.0) [COMPLETED]
 - Implement Prometheus metrics telemetry exporter (`/metrics`) and JSON structured log formatting.
-- Write Docker Compose setups and production Kubernetes manifests.
+- Prepare production environment templates and secure local deployment guidelines.
 - Conduct security vulnerability audits.
 - Implemented offline evaluation frameworks.
 
