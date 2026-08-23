@@ -41,21 +41,21 @@ class PgVectorStore(BaseVectorStore):
         sid = uuid.UUID(snapshot_id)
         
         # We query and calculate cosine similarity
-        # Cosine distance operator is represented by: EmbeddingModel.vector.cosine_distance(query_vector)
+        # Cosine distance operator is represented by: EmbeddingModel.vector.op('<=>')(query_vector)
         # Cosine similarity = 1 - Cosine distance
         stmt = (
             select(
                 EmbeddingModel.chunk_id,
-                (1.0 - EmbeddingModel.vector.cosine_distance(query_vector)).label("similarity")
+                (1.0 - EmbeddingModel.vector.op('<=>')(query_vector)).label("similarity")
             )
             .join(CodeChunkModel, CodeChunkModel.id == EmbeddingModel.chunk_id)
             .join(FileModel, FileModel.id == CodeChunkModel.file_id)
             .filter(FileModel.snapshot_id == sid)
-            .order_by("similarity") # Wait, pgvector order by distance is ascending, so order_by(EmbeddingModel.vector.cosine_distance(query_vector)) is correct, returning closest first!
+            .order_by("similarity") # Wait, pgvector order by distance is ascending, so order_by(EmbeddingModel.vector.op('<=>')(query_vector)) is correct, returning closest first!
         )
         
         # Let's order by distance ascending (closest first)
-        stmt = stmt.order_by(EmbeddingModel.vector.cosine_distance(query_vector)).limit(top_k)
+        stmt = stmt.order_by(EmbeddingModel.vector.op('<=>')(query_vector)).limit(top_k)
         
         result = await self.db.execute(stmt)
         rows = result.all()

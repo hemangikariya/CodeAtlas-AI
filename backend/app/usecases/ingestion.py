@@ -83,7 +83,7 @@ class IngestRepositoryUseCase:
                     snapshot_id=snapshot_id,
                     name=folder_name,
                     path=rel_root_path,
-                    parent_folder_id=folder_name if parent_folder else None
+                    parent_folder_id=parent_folder.id if parent_folder else None
                 )
                 folders.append(folder)
                 folder_paths_map[rel_root_path] = folder
