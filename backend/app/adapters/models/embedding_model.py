@@ -35,6 +35,21 @@ class SafeVector(TypeDecorator):
         # For SQLite fallback, serialize to JSON string
         return json.dumps(value)
 
+    def bind_processor(self, dialect):
+        if dialect.name == "postgresql":
+            try:
+                from pgvector import Vector
+                def process(value):
+                    if value is None:
+                        return None
+                    if isinstance(value, Vector):
+                        return value
+                    return Vector(value)
+                return process
+            except ImportError:
+                pass
+        return super().bind_processor(dialect)
+
     def process_result_value(self, value, dialect):
         if value is None:
             return None

@@ -2,7 +2,7 @@ import uuid
 from typing import List, Dict, Any, Tuple
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy import func
+from sqlalchemy import func, bindparam
 
 from backend.app.knowledge.vector_store.base_vector_store import BaseVectorStore
 from backend.app.adapters.models.embedding_model import EmbeddingModel
@@ -40,22 +40,25 @@ class PgVectorStore(BaseVectorStore):
     ) -> List[Tuple[str, float]]:
         sid = uuid.UUID(snapshot_id)
         
+        # Explicitly bind the query vector parameter with SafeVector type
+        bind_vector = bindparam("query_vector", value=query_vector, type_=EmbeddingModel.vector.type)
+        
         # We query and calculate cosine similarity
-        # Cosine distance operator is represented by: EmbeddingModel.vector.op('<=>')(query_vector)
+        # Cosine distance operator is represented by: EmbeddingModel.vector.op('<=>')(bind_vector)
         # Cosine similarity = 1 - Cosine distance
         stmt = (
             select(
                 EmbeddingModel.chunk_id,
-                (1.0 - EmbeddingModel.vector.op('<=>')(query_vector)).label("similarity")
+                (1.0 - EmbeddingModel.vector.op('<=>')(bind_vector)).label("similarity")
             )
             .join(CodeChunkModel, CodeChunkModel.id == EmbeddingModel.chunk_id)
             .join(FileModel, FileModel.id == CodeChunkModel.file_id)
             .filter(FileModel.snapshot_id == sid)
-            .order_by("similarity") # Wait, pgvector order by distance is ascending, so order_by(EmbeddingModel.vector.op('<=>')(query_vector)) is correct, returning closest first!
+            .order_by("similarity") # Wait, pgvector order by distance is ascending, so order_by(EmbeddingModel.vector.op('<=>')(bind_vector)) is correct, returning closest first!
         )
         
         # Let's order by distance ascending (closest first)
-        stmt = stmt.order_by(EmbeddingModel.vector.op('<=>')(query_vector)).limit(top_k)
+        stmt = stmt.order_by(EmbeddingModel.vector.op('<=>')(bind_vector)).limit(top_k)
         
         result = await self.db.execute(stmt)
         rows = result.all()
