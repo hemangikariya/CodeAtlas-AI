@@ -7,6 +7,14 @@ import { DashboardLayout } from './components/DashboardLayout';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { LandingPage } from './pages/LandingPage';
+import { ProjectDetailsPage } from './pages/ProjectDetailsPage';
+import { CodeSearchPage } from './pages/CodeSearchPage';
+import { KnowledgeGraphPage } from './pages/KnowledgeGraphPage';
+import { AIChatPage } from './pages/AIChatPage';
+import { CopilotPage } from './pages/CopilotPage';
+import { RepositoryHealthPage } from './pages/RepositoryHealthPage';
+import { HistoryPage } from './pages/HistoryPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -23,25 +31,31 @@ const App: React.FC = () => {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            {/* Public Auth Routes */}
+            {/* Public Marketing & Auth Routes */}
+            <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
 
             {/* Protected Console Console Area */}
             <Route
-              path="/"
               element={
                 <ProtectedRoute>
                   <DashboardLayout />
                 </ProtectedRoute>
               }
             >
-              <Route index element={<Navigate to="/dashboard" replace />} />
-              <Route path="dashboard" element={<DashboardPage />} />
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/projects/:projectId" element={<ProjectDetailsPage />} />
+              <Route path="/repositories/:repositoryId/search" element={<CodeSearchPage />} />
+              <Route path="/repositories/:repositoryId/graph" element={<KnowledgeGraphPage />} />
+              <Route path="/repositories/:repositoryId/chat" element={<AIChatPage />} />
+              <Route path="/repositories/:repositoryId/health" element={<RepositoryHealthPage />} />
+              <Route path="/copilot" element={<CopilotPage />} />
+              <Route path="/history" element={<HistoryPage />} />
             </Route>
 
             {/* Fallback Catch-all Route */}
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
       </AuthProvider>

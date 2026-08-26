@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Plus, Trash2, FolderGit, AlertCircle, Calendar } from 'lucide-react';
 
@@ -203,15 +204,15 @@ export const DashboardPage: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {projects.map((project) => (
                 <div key={project.id} className="p-5 rounded-xl bg-surface border border-border/80 shadow-md hover:border-primary/50 hover:shadow-lg transition-all duration-200 flex flex-col justify-between h-44">
-                  <div className="space-y-2">
+                  <Link to={`/projects/${project.id}`} className="space-y-2 block cursor-pointer group flex-1">
                     <div className="flex items-center justify-between">
-                      <h4 className="font-bold text-textPrimary text-base truncate pr-2">{project.name}</h4>
-                      <FolderGit className="text-primary/70 shrink-0" size={18} />
+                      <h4 className="font-bold text-textPrimary text-base truncate pr-2 group-hover:text-primary transition">{project.name}</h4>
+                      <FolderGit className="text-primary/70 group-hover:text-primary shrink-0 transition" size={18} />
                     </div>
                     <p className="text-xs text-textSecondary line-clamp-3 leading-relaxed">
                       {project.description || "No description provided."}
                     </p>
-                  </div>
+                  </Link>
 
                   <div className="flex items-center justify-between pt-3 border-t border-border/40 mt-3">
                     <span className="text-[10px] text-textSecondary/80 flex items-center gap-1">

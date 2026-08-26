@@ -1,7 +1,7 @@
 import React from 'react';
 import { Outlet, useNavigate, NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LayoutDashboard, LogOut, ShieldCheck, User as UserIcon } from 'lucide-react';
+import { LayoutDashboard, LogOut, ShieldCheck, User as UserIcon, Brain, History } from 'lucide-react';
 
 export const DashboardLayout: React.FC = () => {
   const { user, logout } = useAuth();
@@ -40,6 +40,34 @@ export const DashboardLayout: React.FC = () => {
             >
               <LayoutDashboard size={18} />
               Projects Hub
+            </NavLink>
+
+            <NavLink
+              to="/copilot"
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  isActive
+                    ? 'bg-primary text-white shadow-lg shadow-primary/20'
+                    : 'text-textSecondary hover:bg-border/40 hover:text-textPrimary'
+                }`
+              }
+            >
+              <Brain size={18} />
+              Copilot Workspace
+            </NavLink>
+
+            <NavLink
+              to="/history"
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  isActive
+                    ? 'bg-primary text-white shadow-lg shadow-primary/20'
+                    : 'text-textSecondary hover:bg-border/40 hover:text-textPrimary'
+                }`
+              }
+            >
+              <History size={18} />
+              Generation History
             </NavLink>
           </nav>
         </div>
