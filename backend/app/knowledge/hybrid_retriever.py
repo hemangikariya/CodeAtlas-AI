@@ -26,7 +26,8 @@ class HybridRetriever:
         snapshot_id: str,
         query: str,
         top_k: int = 5,
-        token_limit: int = 4000
+        token_limit: int = 4000,
+        search_type: str = "ALL"
     ) -> Dict[str, Any]:
         """
         Executes hybrid retrieval: caches check -> query embedding -> vector retrieval ->
@@ -35,15 +36,18 @@ class HybridRetriever:
         sid = uuid.UUID(snapshot_id)
         
         # 1. Check Retrieval Cache
-        cached = await self.cache.get(snapshot_id, query)
+        cached = await self.cache.get(snapshot_id, query, search_type, top_k)
         if cached:
             # Reconstruct output contract from cache
             return {
                 "query": query,
-                "retrieved_chunks": [], # cached queries bypass individual lists
+                "retrieved_chunks": cached.get("retrieved_chunks", []),
                 "related_nodes": cached.get("retrieved_node_ids", []),
                 "graph_context": {"nodes": [], "edges": []},
-                "metadata": {"cached": True},
+                "metadata": {
+                    "cached": True,
+                    "total_retrieved": len(cached.get("retrieved_chunks", []))
+                },
                 "final_context": cached.get("context", "")
             }
 
@@ -51,7 +55,7 @@ class HybridRetriever:
         query_vector = self.embedding_service.embed_query(query)
 
         # 3. Vector Similarity Search
-        sim_results = await self.vector_store.similarity_search(snapshot_id, query_vector, top_k=top_k)
+        sim_results = await self.vector_store.similarity_search(snapshot_id, query_vector, top_k=top_k, search_type=search_type)
         if not sim_results:
             return {
                 "query": query,
@@ -123,8 +127,11 @@ class HybridRetriever:
         await self.cache.set(
             snapshot_id=snapshot_id,
             query=query,
+            search_type=search_type,
+            top_k=top_k,
             embedding_vector=query_vector,
             retrieved_node_ids=retrieved_node_ids,
+            retrieved_chunks=final_ranked_chunk_dicts,
             context=final_context
         )
 

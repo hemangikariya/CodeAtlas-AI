@@ -14,9 +14,14 @@ class SentenceTransformerProvider(BaseEmbeddingProvider):
         if not self.use_mock:
             try:
                 from sentence_transformers import SentenceTransformer
-                self.model = SentenceTransformer(self.model_name)
+                try:
+                    # Try local-only loading first to avoid network checks
+                    self.model = SentenceTransformer(self.model_name, local_files_only=True)
+                except Exception:
+                    # Fallback to online resolution/download if missing
+                    self.model = SentenceTransformer(self.model_name, local_files_only=False)
             except Exception as e:
-                # If loading fails (e.g. offline during initialization), fall back to mock
+                # If loading fails, fall back to mock
                 self.use_mock = True
 
     def embed_query(self, text: str) -> List[float]:

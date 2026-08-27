@@ -20,7 +20,8 @@ class BaseVectorStore(ABC):
         self,
         snapshot_id: str,
         query_vector: List[float],
-        top_k: int = 5
+        top_k: int = 5,
+        search_type: str = "ALL"
     ) -> List[Tuple[str, float]]:
         """
         Perform cosine similarity search on vector embeddings for a specific snapshot.

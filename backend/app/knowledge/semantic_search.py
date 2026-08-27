@@ -36,7 +36,8 @@ class SemanticSearch:
             snapshot_id=snapshot_id,
             query=refined_query,
             top_k=top_k,
-            token_limit=token_limit
+            token_limit=token_limit,
+            search_type=search_type
         )
 
         # Inject search classification details into metadata

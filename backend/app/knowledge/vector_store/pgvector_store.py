@@ -36,7 +36,8 @@ class PgVectorStore(BaseVectorStore):
         self,
         snapshot_id: str,
         query_vector: List[float],
-        top_k: int = 5
+        top_k: int = 5,
+        search_type: str = "ALL"
     ) -> List[Tuple[str, float]]:
         sid = uuid.UUID(snapshot_id)
         
@@ -54,7 +55,40 @@ class PgVectorStore(BaseVectorStore):
             .join(CodeChunkModel, CodeChunkModel.id == EmbeddingModel.chunk_id)
             .join(FileModel, FileModel.id == CodeChunkModel.file_id)
             .filter(FileModel.snapshot_id == sid)
-            .order_by(EmbeddingModel.vector.op('<=>', return_type=Float)(bind_vector).asc())
+        )
+        
+        # Apply search-type/category database filters
+        if search_type == "FUNCTION":
+            stmt = stmt.filter(CodeChunkModel.type.in_(["FUNCTION", "METHOD"]))
+        elif search_type == "CLASS":
+            stmt = stmt.filter(CodeChunkModel.type.in_(["CLASS", "INTERFACE", "ENUM"]))
+        elif search_type == "DOCUMENTATION":
+            stmt = stmt.filter(CodeChunkModel.type.in_(["README", "DOCUMENTATION"]))
+        elif search_type == "API":
+            from sqlalchemy import or_
+            stmt = stmt.filter(
+                or_(
+                    FileModel.path.ilike("%app.py%"),
+                    FileModel.path.ilike("%api%"),
+                    FileModel.path.ilike("%route%"),
+                    FileModel.path.ilike("%controller%")
+                )
+            )
+        elif search_type == "DEPENDENCY":
+            from sqlalchemy import or_
+            stmt = stmt.filter(
+                or_(
+                    FileModel.path.ilike("%package.json%"),
+                    FileModel.path.ilike("%requirements.txt%"),
+                    FileModel.path.ilike("%go.mod%"),
+                    FileModel.path.ilike("%gemfile%"),
+                    FileModel.path.ilike("%cargo.toml%"),
+                    FileModel.path.ilike("%pipfile%")
+                )
+            )
+            
+        stmt = (
+            stmt.order_by(EmbeddingModel.vector.op('<=>', return_type=Float)(bind_vector).asc())
             .limit(top_k)
         )
         

@@ -1,6 +1,6 @@
 # ML Pipeline Training Report
 
-Generated At: 2026-08-27T06:19:16.683576Z
+Generated At: 2026-08-27T07:46:04.692342Z
 
 This report summarizes the results of the model fitting phase on structural features.
 

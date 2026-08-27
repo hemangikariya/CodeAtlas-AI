@@ -25,11 +25,28 @@ setup_logging()
 # Register event subscribers
 register_subscribers()
 
+from contextlib import asynccontextmanager
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    logger.info("Starting up CodeAtlas AI application...")
+    try:
+        from backend.app.knowledge.embeddings.embedding_factory import EmbeddingFactory
+        logger.info("Pre-loading sentence-transformers embedding model...")
+        # Pre-initialize embedding provider to avoid on-request weight resolution
+        EmbeddingFactory.get_provider()
+        logger.info("Embedding model pre-loaded successfully during startup.")
+    except Exception as e:
+        logger.error(f"Failed to pre-load embedding model during startup: {e}")
+    yield
+    logger.info("Shutting down CodeAtlas AI application...")
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     description="CodeAtlas AI Enterprise API Platform",
     version="1.0.0",
-    debug=settings.DEBUG
+    debug=settings.DEBUG,
+    lifespan=lifespan
 )
 
 # Global Observability Middleware
