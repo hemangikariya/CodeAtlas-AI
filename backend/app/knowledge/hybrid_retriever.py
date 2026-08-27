@@ -42,7 +42,7 @@ class HybridRetriever:
                 "query": query,
                 "retrieved_chunks": [], # cached queries bypass individual lists
                 "related_nodes": cached.get("retrieved_node_ids", []),
-                "graph_context": [],
+                "graph_context": {"nodes": [], "edges": []},
                 "metadata": {"cached": True},
                 "final_context": cached.get("context", "")
             }
@@ -57,7 +57,7 @@ class HybridRetriever:
                 "query": query,
                 "retrieved_chunks": [],
                 "related_nodes": [],
-                "graph_context": [],
+                "graph_context": {"nodes": [], "edges": []},
                 "metadata": {"cached": False, "count": 0},
                 "final_context": "No relevant context found."
             }

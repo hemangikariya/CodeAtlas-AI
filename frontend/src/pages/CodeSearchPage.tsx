@@ -58,13 +58,24 @@ export const CodeSearchPage: React.FC = () => {
         headers: { 'Authorization': `Bearer ${token}` }
       });
 
+      const contentType = response.headers.get('content-type') || '';
       if (!response.ok) {
-        const errData = await response.json();
-        throw new Error(errData.detail || 'Search request failed');
+        if (contentType.includes('application/json')) {
+          const errData = await response.json();
+          throw new Error(errData.detail || 'Search request failed');
+        } else {
+          const errText = await response.text();
+          throw new Error(`Server Error (${response.status}): ${errText.slice(0, 200)}...`);
+        }
       }
 
-      const data = await response.json();
-      setResults(data);
+      if (contentType.includes('application/json')) {
+        const data = await response.json();
+        setResults(data);
+      } else {
+        const text = await response.text();
+        throw new Error(`Server returned non-JSON response: ${text.slice(0, 200)}...`);
+      }
     } catch (err: any) {
       setError(err.message || 'Verification search query failed');
     } finally {
@@ -81,15 +92,26 @@ export const CodeSearchPage: React.FC = () => {
         headers: { 'Authorization': `Bearer ${token}` }
       });
 
+      const contentType = response.headers.get('content-type') || '';
       if (!response.ok) {
-        const errData = await response.json();
-        throw new Error(errData.detail || 'Similar search query failed');
+        if (contentType.includes('application/json')) {
+          const errData = await response.json();
+          throw new Error(errData.detail || 'Similar search query failed');
+        } else {
+          const errText = await response.text();
+          throw new Error(`Server Error (${response.status}): ${errText.slice(0, 200)}...`);
+        }
       }
 
-      const data = await response.json();
-      setResults(data);
-      // Auto scroll to top of search console
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (contentType.includes('application/json')) {
+        const data = await response.json();
+        setResults(data);
+        // Auto scroll to top of search console
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        const text = await response.text();
+        throw new Error(`Server returned non-JSON response: ${text.slice(0, 200)}...`);
+      }
     } catch (err: any) {
       setError(err.message || 'Trigger similar search failed');
     } finally {

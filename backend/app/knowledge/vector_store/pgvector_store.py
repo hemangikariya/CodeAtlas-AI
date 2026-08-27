@@ -2,7 +2,7 @@ import uuid
 from typing import List, Dict, Any, Tuple
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy import func, bindparam
+from sqlalchemy import func, bindparam, Float
 
 from backend.app.knowledge.vector_store.base_vector_store import BaseVectorStore
 from backend.app.adapters.models.embedding_model import EmbeddingModel
@@ -49,16 +49,14 @@ class PgVectorStore(BaseVectorStore):
         stmt = (
             select(
                 EmbeddingModel.chunk_id,
-                (1.0 - EmbeddingModel.vector.op('<=>')(bind_vector)).label("similarity")
+                (1.0 - EmbeddingModel.vector.op('<=>', return_type=Float)(bind_vector)).label("similarity")
             )
             .join(CodeChunkModel, CodeChunkModel.id == EmbeddingModel.chunk_id)
             .join(FileModel, FileModel.id == CodeChunkModel.file_id)
             .filter(FileModel.snapshot_id == sid)
-            .order_by("similarity") # Wait, pgvector order by distance is ascending, so order_by(EmbeddingModel.vector.op('<=>')(bind_vector)) is correct, returning closest first!
+            .order_by(EmbeddingModel.vector.op('<=>', return_type=Float)(bind_vector).asc())
+            .limit(top_k)
         )
-        
-        # Let's order by distance ascending (closest first)
-        stmt = stmt.order_by(EmbeddingModel.vector.op('<=>')(bind_vector)).limit(top_k)
         
         result = await self.db.execute(stmt)
         rows = result.all()
