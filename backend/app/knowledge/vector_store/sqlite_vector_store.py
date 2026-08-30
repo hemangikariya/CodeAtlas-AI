@@ -56,7 +56,17 @@ class SqliteVectorStore(BaseVectorStore):
         elif search_type == "CLASS":
             stmt = stmt.filter(CodeChunkModel.type.in_(["CLASS", "INTERFACE", "ENUM"]))
         elif search_type == "DOCUMENTATION":
-            stmt = stmt.filter(CodeChunkModel.type.in_(["README", "DOCUMENTATION"]))
+            from sqlalchemy import or_
+            stmt = stmt.filter(
+                or_(
+                    CodeChunkModel.type.in_(["README", "DOCUMENTATION"]),
+                    FileModel.path.ilike("%readme%"),
+                    FileModel.path.ilike("%.md%"),
+                    FileModel.path.ilike("%.markdown%"),
+                    FileModel.path.ilike("%documentation%"),
+                    FileModel.path.ilike("%docs%")
+                )
+            )
         elif search_type == "API":
             from sqlalchemy import or_
             stmt = stmt.filter(
@@ -71,12 +81,17 @@ class SqliteVectorStore(BaseVectorStore):
             from sqlalchemy import or_
             stmt = stmt.filter(
                 or_(
-                    FileModel.path.ilike("%package.json%"),
                     FileModel.path.ilike("%requirements.txt%"),
-                    FileModel.path.ilike("%go.mod%"),
-                    FileModel.path.ilike("%gemfile%"),
-                    FileModel.path.ilike("%cargo.toml%"),
-                    FileModel.path.ilike("%pipfile%")
+                    FileModel.path.ilike("%pyproject.toml%"),
+                    FileModel.path.ilike("%package.json%"),
+                    FileModel.path.ilike("%package-lock.json%"),
+                    FileModel.path.ilike("%pnpm-lock.yaml%"),
+                    FileModel.path.ilike("%yarn.lock%"),
+                    FileModel.path.ilike("%Pipfile%"),
+                    FileModel.path.ilike("%Pipfile.lock%"),
+                    FileModel.path.ilike("%poetry.lock%"),
+                    FileModel.path.ilike("%setup.py%"),
+                    FileModel.path.ilike("%setup.cfg%")
                 )
             )
             

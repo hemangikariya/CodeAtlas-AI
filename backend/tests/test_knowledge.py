@@ -94,6 +94,16 @@ async def test_knowledge_api_and_pipeline_integration(client: AsyncClient, db_se
             "app.js",
             "import { add_numbers } from './math_utils.py';\nfunction run() {\n    return add_numbers(2, 3);\n}\n"
         )
+        # File 3: Requirements manifest
+        zip_file.writestr(
+            "requirements.txt",
+            "numpy>=1.20.0\npytest==7.1.0\n"
+        )
+        # File 4: README markdown file
+        zip_file.writestr(
+            "README.md",
+            "# Knowledge Ingestion Project\nThis is a mock repository validating documentation filtering.\n"
+        )
 
     # 4. Upload zip payload
     upload_resp = await client.post(
@@ -166,6 +176,45 @@ async def test_knowledge_api_and_pipeline_integration(client: AsyncClient, db_se
     assert len(search_data["retrieved_chunks"]) > 0
     assert len(search_data["related_nodes"]) > 0
     assert "=== RETRIEVED REPOSITORY CONTEXT ===" in search_data["final_context"]
+
+    # Test CLASS search_type (Classes / Interfaces category)
+    class_search_resp = await client.post(
+        f"/api/v1/search?snapshot_id={snapshot_id}",
+        json={"query": "Calculator", "search_type": "CLASS", "top_k": 3},
+        headers=headers
+    )
+    assert class_search_resp.status_code == 200
+    class_search_data = class_search_resp.json()
+    assert class_search_data["query"] == "class interface struct Calculator"
+    assert len(class_search_data["retrieved_chunks"]) > 0
+    for chunk in class_search_data["retrieved_chunks"]:
+        assert chunk["type"] in ["CLASS", "INTERFACE", "ENUM"]
+
+    # Test DEPENDENCY search_type (Dependencies / Imports category)
+    dep_search_resp = await client.post(
+        f"/api/v1/search?snapshot_id={snapshot_id}",
+        json={"query": "numpy", "search_type": "DEPENDENCY", "top_k": 3},
+        headers=headers
+    )
+    assert dep_search_resp.status_code == 200
+    dep_search_data = dep_search_resp.json()
+    assert dep_search_data["query"] == "import package library require depend numpy"
+    assert len(dep_search_data["retrieved_chunks"]) > 0
+    for chunk in dep_search_data["retrieved_chunks"]:
+        assert "requirements.txt" in chunk["file_path"]
+
+    # Test DOCUMENTATION search_type (Documentation / Markdown category)
+    doc_search_resp = await client.post(
+        f"/api/v1/search?snapshot_id={snapshot_id}",
+        json={"query": "Ingestion", "search_type": "DOCUMENTATION", "top_k": 3},
+        headers=headers
+    )
+    assert doc_search_resp.status_code == 200
+    doc_search_data = doc_search_resp.json()
+    assert doc_search_data["query"] == "readme documentation docstring md description Ingestion"
+    assert len(doc_search_data["retrieved_chunks"]) > 0
+    for chunk in doc_search_data["retrieved_chunks"]:
+        assert chunk["type"] in ["README", "DOCUMENTATION"] or "README.md" in chunk["file_path"]
 
     # 8. Test GET context endpoint
     context_resp = await client.get(
