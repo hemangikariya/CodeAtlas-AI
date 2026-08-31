@@ -23,7 +23,10 @@ class ProviderFactory:
             # Registry miss - build dynamically
             if pname == "gemini":
                 # Default model mapping
-                target_model = model_name or "gemini-1.5-pro"
+                if settings.ENVIRONMENT != "testing" and model_name in ["gemini-1.5-pro", "gemini-1.5-flash", ""]:
+                    target_model = settings.GEMINI_MODEL
+                else:
+                    target_model = model_name or settings.GEMINI_MODEL
                 provider = GeminiProvider(
                     api_key=settings.GEMINI_API_KEY,
                     model_name=target_model

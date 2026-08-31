@@ -11,9 +11,9 @@ class GeminiProvider(BaseProvider):
     Includes fallback mock behavior for offline testing and when api key is absent.
     """
 
-    def __init__(self, api_key: str = "", model_name: str = "gemini-1.5-pro", use_mock: Optional[bool] = None):
+    def __init__(self, api_key: str = "", model_name: Optional[str] = None, use_mock: Optional[bool] = None):
         self.api_key = api_key or settings.GEMINI_API_KEY
-        self.model_name = model_name
+        self.model_name = model_name or settings.GEMINI_MODEL
         self.use_mock = use_mock if use_mock is not None else (settings.ENVIRONMENT == "testing" or not self.api_key)
         self.endpoint_url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model_name}:generateContent"
 
