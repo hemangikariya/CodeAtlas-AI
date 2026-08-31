@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     
     # AI Gateway / LLM Keys
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_MODEL: str = "gemini-3.6-flash"
     ANTHROPIC_API_KEY: str = ""
     OPENAI_API_KEY: str = ""
     OLLAMA_HOST: str = "http://localhost:11434"
