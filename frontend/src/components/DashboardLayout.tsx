@@ -1,5 +1,5 @@
 import React from 'react';
-import { Outlet, useNavigate, NavLink } from 'react-router-dom';
+import { Outlet, useNavigate, NavLink, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { LayoutDashboard, LogOut, ShieldCheck, User as UserIcon, Brain, History } from 'lucide-react';
 
@@ -18,12 +18,12 @@ export const DashboardLayout: React.FC = () => {
       <aside className="w-64 border-r border-border bg-surface flex flex-col justify-between">
         <div>
           {/* Logo container */}
-          <div className="h-16 flex items-center px-6 gap-3 border-b border-border">
+          <Link to="/" className="h-16 flex items-center px-6 gap-3 border-b border-border">
             <span className="text-2xl">🗺️</span>
             <h1 className="font-bold text-lg tracking-wider text-textPrimary bg-gradient-to-r from-primary to-violet-400 bg-clip-text text-transparent">
               CodeAtlas AI
             </h1>
-          </div>
+          </Link>
 
           {/* Nav Items */}
           <nav className="p-4 space-y-1">

@@ -22,12 +22,12 @@ export const LandingPage: React.FC = () => {
     <div className="min-h-screen w-screen bg-background text-textPrimary overflow-x-hidden flex flex-col font-sans">
       {/* Navbar */}
       <header className="fixed top-0 left-0 right-0 h-20 bg-background/80 backdrop-blur-md border-b border-border/60 z-50 px-6 md:px-12 flex items-center justify-between">
-        <div className="flex items-center gap-3">
+        <Link to="/" className="flex items-center gap-3">
           <span className="text-3xl">🗺️</span>
           <h1 className="font-extrabold text-xl tracking-wider bg-gradient-to-r from-primary to-violet-400 bg-clip-text text-transparent">
             CodeAtlas AI
           </h1>
-        </div>
+        </Link>
 
         <nav className="flex items-center gap-6">
           {token ? (
